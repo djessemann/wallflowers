@@ -44,13 +44,16 @@ canvas{display:block;touch-action:none}
 h1{font-size:clamp(38px,12.4vw,68px);line-height:1;margin:0 0 20px -2px;font-weight:700;font-stretch:75%;letter-spacing:-.045em}
 .two{display:grid;grid-template-columns:2fr 1fr;gap:8px}
 .alt{background:var(--soft);min-height:60px}
-#how{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;justify-content:space-between;padding:calc(24px + var(--st)) 16px calc(16px + var(--sb));z-index:5}
+#how{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;padding:var(--st) 16px calc(16px + var(--sb));z-index:5}
 #how.on{display:flex}
-#how ul{list-style:none;margin:0 auto;padding:0;width:100%;max-width:528px;flex:1;display:grid;align-content:space-evenly}
-#how li{display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:center;font-size:16px}
-#how li b{display:block;font-size:26px;line-height:1.2}
-#how .fig{height:120px;display:grid;place-items:center}
-#how svg{height:104px;width:96px}
+#how .list{flex:1;overflow-y:auto;margin:0 -16px 16px;padding:24px 16px 8px;touch-action:pan-y;overscroll-behavior:contain}
+#how ol{list-style:none;margin:0 auto;padding:0;max-width:528px;display:grid;gap:24px}
+#how li{display:grid;grid-template-columns:112px 1fr;gap:16px;align-items:start}
+#how b{display:block;font-size:24px;line-height:1.1;margin-bottom:6px}
+#how p{margin:0 0 6px}
+#how .fig{height:140px;display:grid;place-items:center;overflow:hidden}
+#how .fig svg{width:112px;height:140px}
+#how .pts{font-size:36px;font-weight:700;color:#111;background:#ffc51f}
 </style>
 <section class="scr on" id="home">
   <div class="pic"><canvas id="hc"></canvas></div>
@@ -59,12 +62,14 @@ h1{font-size:clamp(38px,12.4vw,68px);line-height:1;margin:0 0 20px -2px;font-wei
     <div class="two"><button class="big" id="play">play</button><button class="alt" id="howb">how to</button></div>
   </div>
 </section>
-<div id="how">
-  <ul>
-    <li><span class="fig" style="background:#5f90ff" data-fig="0,#fff"></span><span><b>hide</b>paint your body to match the room</span></li>
-    <li><span class="fig" style="background:#ff8ad1" data-fig="1,#f27cc4"></span><span><b>seek</b>tap the others</span></li>
-    <li><span class="fig" style="background:#ffc51f;font-size:32px;font-weight:700;color:#111">+1</span><span><b>score</b>each find, each player fooled</span></li>
-  </ul>
+<div id="how" role="dialog" aria-label="how to play">
+  <div class="list"><ol>
+    <li><span class="fig" data-how=0></span><div><b>set up</b><p>2 to 6 players share one phone.</p><p>use one of our rooms, or a photo of the one you’re in. then choose how long you get to hide.</p></div></li>
+    <li><span class="fig" data-how=1></span><div><b>hide</b><p>on your turn, pick a pose and drag your body to a spot. use two fingers to turn it.</p><p>then paint it to match what’s behind it. don’t let anyone watch.</p></div></li>
+    <li><span class="fig" data-how=2></span><div><b>pass</b><p>done, or out of time? pass the phone. everyone hides in the same room, and bodies can’t overlap.</p></div></li>
+    <li><span class="fig" data-how=3></span><div><b>seek</b><p>once everyone’s hidden, take turns finding the others. pinch to zoom. tap a body when you spot one.</p><p>you get 2 spare taps, so don’t guess too much.</p></div></li>
+    <li><span class="fig pts">+1</span><div><b>score</b><p>+1 for each player you find.</p><p>+1 for each player who doesn’t find you.</p><p>most points wins.</p></div></li>
+  </ol></div>
   <button class="big in" id="howx">ok</button>
 </div>
 
@@ -100,7 +105,7 @@ h1{font-size:clamp(38px,12.4vw,68px);line-height:1;margin:0 0 20px -2px;font-wei
 #pass .in{padding:calc(20px + var(--st)) 16px calc(16px + var(--sb));flex:1;display:flex;flex-direction:column;position:relative}
 #pass p{margin:0;font-size:16px}
 #pass h2{margin:0;font-size:clamp(44px,15vw,84px);line-height:1.05;font-weight:700;font-stretch:75%;letter-spacing:-.05em;overflow-wrap:anywhere}
-#pass .fig{position:absolute;inset:26% -10% 40px;display:grid;place-items:center;pointer-events:none}
+#pass .fig{position:absolute;inset:24% 0 calc(88px + var(--sb));display:grid;place-items:center;pointer-events:none}
 #pass svg{height:100%;width:100%;overflow:visible}
 #pass .big{background:#111;color:#fff;margin-top:auto;position:relative}
 #quit{position:absolute;right:8px;top:calc(8px + var(--st));z-index:2}
@@ -183,20 +188,41 @@ const mk=(w,h,o)=>{const c=document.createElement('canvas');c.width=w;c.height=h
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 /* ---------- body ---------- */
-// each pose: head [x,y,r] then thick round lines [width, x,y, x,y ...], in a 240 unit box
-const mir=a=>[a,[a[0],...a.slice(1).map((v,i)=>i%2?v:-v)]];
+// each pose is a list of limbs. a limb is x,y,radius points joined by a smooth curve, in a 240 unit box
 const POSE=[
- {h:[0,-80,20],l:[[42,0,-40,0,8],...mir([15,-19,-46,-34,-8,-33,28]),...mir([20,-10,14,-13,92])]},
- {h:[0,-68,20],l:[[40,0,-30,0,8],...mir([15,-14,-40,-50,-58,-84,-84]),...mir([20,-9,14,-30,52,-56,88])]},
- {h:[-14,-76,20],l:[[40,-18,-36,-18,14],[23,-14,23,38,22,42,78,58,80],[14,-14,-32,6,0,32,2]]},
- {h:[20,-30,21],l:[[54,-6,-10,-16,20],[22,-12,38,28,10,24,46,38,47],[14,0,-14,36,18]]}
+ // stand: hip out, hand on hip, other hand flicked out
+ [[21,-91,14,25,-83,14],[22,-84,9,14,-68,8,6,-52,13],
+  [4,-50,17,6,-30,17,-14,-4,23,-22,22,24,-20,56,14,-14,80,9,-14,98,9,-32,101,10,-50,102,8],
+  [4,-50,17,6,-30,17,0,-4,22,14,24,21,40,52,14,18,76,9,26,98,9,42,102,10,58,102,8],
+  [4,-52,15,-20,-56,12,-56,-42,10,-74,-22,7,-46,-6,7,-24,4,9],
+  [6,-52,15,24,-54,12,46,-36,10,48,-4,7,66,6,6,78,0,8],[76,2,7,86,-8,5,90,-20,4],[76,2,7,92,0,5,102,-6,4],[76,2,7,90,10,5,100,12,4]],
+ // star: mid leap, fingers spread
+ [[-14,-73.3,13,-16.7,-64.9,13],[-14,-65.8,8.4,-7.4,-52.8,7.4,0,-41.6,12.1],
+  [0,-37.9,15.8,1.9,-19.3,15.8,-3.7,6.7,20.5,-37.2,16,17.7,-55.8,45.8,12.1,-85.6,55.1,8.4,-91.1,38.3,8.4,-94.9,21.6,6.5],
+  [0,-37.9,15.8,1.9,-19.3,15.8,5.6,6.7,20.5,37.2,12.3,18.6,59.5,45.8,13,50.2,73.7,8.4,57.7,90.4,8.4,74.4,93.2,9.3,89.3,90.4,7.4],
+  [1.9,-37.9,14,-20.5,-36.1,11.2,-48.4,-39.8,9.3,-57.7,-62.1,6.5,-70.7,-75.1,7.4],[-69.8,-73.3,6.5,-83.7,-77,4.7,-95.8,-75.1,3.7],[-69.8,-73.3,6.5,-80,-88.1,4.7,-85.6,-97.4,3.7],[-69.8,-73.3,6.5,-67,-90,4.7,-65.1,-101.2,3.7],
+  [-1.9,-37.9,14,20.5,-36.1,11.2,42.8,-36.1,9.3,55.8,-60.2,6.5,72.5,-73.3,7.4],[71.6,-71.4,6.5,70.7,-88.1,4.7,72.5,-99.3,3.7],[71.6,-71.4,6.5,83.7,-84.4,4.7,92.1,-93.7,3.7],[71.6,-71.4,6.5,87.4,-69.5,4.7,99.5,-67.7,3.7]],
+ // sit: chin on fist, legs crossed
+ [[2,-85,14,6,-77,14],[2,-78,9,-10,-68,8,-16,-54,13],
+  [-16,-50,17,-36,-30,18,-38,4,23,-22,34,24,30,26,17,38,54,11,24,76,9,26,98,9,44,102,10,62,101,8],
+  [-22,26,24,10,16,19,56,4,14,50,40,11,54,66,9,72,68,10,88,60,8],
+  [-16,-48,16,-6,-30,12,2,0,9,32,8,8,40,-16,8,24,-40,7,18,-58,10]],
+ // ball: knees hugged, head tucked
+ [[30,-36,14,35,-29,14],[30,-38,9,14,-42,10,2,-34,15],
+  [4,-32,17,-28,-34,21,-50,0,25,-38,38,25,0,28,20,42,-20,16,42,24,12,28,42,9,32,58,9,50,61,10,68,60,8],
+  [2,-30,16,0,-12,12,10,12,9,34,18,8,50,14,8],[48,14,7,60,8,5,66,2,4],[48,14,7,62,18,5,72,18,4]]
 ];
-const svg=(p,fill,rot=0)=>`<svg viewBox="-104 -104 208 208" aria-hidden="true"><g transform="rotate(${rot})" fill="${fill}"><circle cx="${POSE[p].h[0]}" cy="${POSE[p].h[1]}" r="${POSE[p].h[2]}"/>${POSE[p].l.map(l=>`<polyline points="${l.slice(1).join(' ')}" fill="none" stroke="${fill}" stroke-width="${l[0]}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}</g></svg>`;
-function drawPose(g,p,col){
-  g.fillStyle=g.strokeStyle=col;g.lineCap=g.lineJoin='round';
-  const q=POSE[p];g.beginPath();g.arc(...q.h,0,7);g.fill();
-  for(const l of q.l){g.lineWidth=l[0];g.beginPath();for(let i=1;i<l.length;i+=2)g.lineTo(l[i],l[i+1]);g.stroke()}
-}
+const limb=a=>{const p=[];for(let i=0;i<a.length;i+=3)p.push(a.slice(i,i+3));const e=p.at(-1),q=[p[0],p[0],...p,e,e],o=[];
+  for(let i=0;i<q.length-3;i++)for(let k=0;k<8;k++){const t=k/8,w=[(1-t)**3,3*t**3-6*t*t+4,-3*t**3+3*t*t+3*t+1,t**3];o.push([0,1,2].map(j=>w.reduce((s,v,m)=>s+v*q[i+m][j],0)/6))}
+  return[...o,e]};
+const DOTS=POSE.map(q=>q.map(limb)),n1=v=>+v.toFixed(1);
+const PATH=DOTS.map(q=>q.map(l=>l.map(([x,y,r],i)=>{
+  const c=n1(r);let s=`M${n1(x)-c} ${n1(y)}a${c} ${c} 0 1 1 ${2*c} 0a${c} ${c} 0 1 1 ${-2*c} 0z`;
+  if(i){const[u,v,w]=l[i-1],d=Math.hypot(x-u,y-v)||1,a=(y-v)/d,b=(u-x)/d;s+=`M${n1(u+a*w)} ${n1(v+b*w)}L${n1(x+a*r)} ${n1(y+b*r)} ${n1(x-a*r)} ${n1(y-b*r)} ${n1(u-a*w)} ${n1(v-b*w)}z`}
+  return s}).join('')).join(''));
+const svg=(p,fill,rot=0)=>`<svg viewBox="-112 -112 224 224" aria-hidden="true"><path transform="rotate(${rot})" fill="${fill}" d="${PATH[p]}"/></svg>`;
+const P2D=PATH.map(d=>new Path2D(d));
+function drawPose(g,p,col){g.fillStyle=col;g.fill(P2D[p])}
 const MASK=POSE.map((_,p)=>{const[c,g]=mk(B*M,B*M);g.scale(M,M);g.translate(B/2,B/2);drawPose(g,p,'#000');return c});
 const HIT=POSE.map((_,p)=>{const[c,g]=mk(B,B,{willReadFrequently:true});g.translate(B/2,B/2);drawPose(g,p,'#000');return g.getImageData(0,0,B,B).data});
 const tints={};
@@ -219,9 +245,9 @@ function ring(g,b,col,w,k=1){const t=tint(b.p,col);for(let i=0;i<16;i++){const a
 const local=(b,x,y)=>{const c=Math.cos(b.a),s=Math.sin(b.a);x-=b.x;y-=b.y;return[x*c+y*s,-x*s+y*c]};
 function hits(b,x,y){const[u,v]=local(b,x,y);for(const r of[0,8,16])for(let i=0;i<8;i++)if(solid(b.p,u+Math.cos(i*.785)*r,v+Math.sin(i*.785)*r))return true;return false}
 function keepIn(b){
-  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;const c=Math.cos(b.a),s=Math.sin(b.a),q=POSE[b.p];
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;const c=Math.cos(b.a),s=Math.sin(b.a);
   const add=(x,y,r)=>{const u=x*c-y*s,v=x*s+y*c;x0=Math.min(x0,u-r);x1=Math.max(x1,u+r);y0=Math.min(y0,v-r);y1=Math.max(y1,v+r)};
-  add(...q.h);for(const l of q.l)for(let i=1;i<l.length;i+=2)add(l[i],l[i+1],l[0]/2);
+  for(const l of DOTS[b.p])for(const d of l)add(...d);
   b.x=clamp(b.x,-x0,W-x1);b.y=clamp(b.y,-y0,H-y1);
 }
 const Q=6,[oc,og]=mk(W/Q,H/Q,{willReadFrequently:true});
@@ -379,8 +405,18 @@ function preview(){$('pv').getContext('2d').drawImage(scene,0,0,450,630)}
 /* ---------- screens ---------- */
 let cur='home';
 function show(id){cur=id;for(const s of document.querySelectorAll('.scr'))s.classList.toggle('on',s.id==id);if(id=='game')size();kick()}
-for(const e of document.querySelectorAll('[data-fig]')){const[p,c]=e.dataset.fig.split(',');e.innerHTML=svg(+p,c)}
-$('howb').onclick=()=>$('how').classList.add('on');$('howx').onclick=()=>$('how').classList.remove('on');
+// how to pictures: a body on striped wallpaper, step by step
+{const wall=(id,a,b)=>`<pattern id="${id}" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="translate(6)"><path fill="${a}" d="M0 0h28v28H0z"/><path fill="${b}" d="M0 0h14v28H0z"/></pattern>`;
+const man=(p,fill,x=56,y=70,k=.58,more='')=>`<path transform="translate(${x} ${y}) scale(${k})" d="${PATH[p]}" fill="${fill}" ${more}/>`;
+const pic=(i,a,b,s)=>`<svg viewBox="0 0 112 140" aria-hidden="true"><defs>${wall('w'+i,a,b)}<clipPath id="h${i}"><path d="M0 74h112v66H0z"/></clipPath></defs><path fill="url(#w${i})" d="M0 0h112v140H0z"/>${s}</svg>`;
+const HOW=[
+ pic(0,'#5f90ff','#5585f2',man(0,'#fff',34,44,.34)+man(1,'#ff8ad1',78,46,.34)+man(2,'#ffc51f',34,102,.34)+man(3,'#2cc487',80,102,.34)),
+ pic(1,'#ff8ad1','#e8559f',man(0,'#fff',49,70,.54)+`<g clip-path="url(#h1)">${man(0,'url(#w1b)',49,70,.54)}${man(0,'#111',49,70,.54,'fill-opacity=".13"')}</g>`).replace('</defs>',`<pattern id="w1b" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="scale(${1/.54}) translate(${6-49})"><path fill="#ff8ad1" d="M0 0h28v28H0z"/><path fill="#e8559f" d="M0 0h14v28H0z"/></pattern></defs>`),
+ pic(2,'#2cc487','#25b67c',`<rect x="31" y="26" width="50" height="88" rx="8" fill="#111"/><rect x="36" y="35" width="40" height="70" fill="#fff"/>`+man(1,'#2cc487',56,70,.17)+`<path d="M18 52a42 42 0 0 1 14-22M94 88a42 42 0 0 1-14 22" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round"/><path d="M36 18l3 17-17-3zM76 122l-3-17 17 3z" fill="#111"/>`),
+ pic(3,'#b095ff','#9678f0',man(2,'#a488f5',49,72,.55,'stroke="#fff" stroke-width="10" stroke-linejoin="round" paint-order="stroke"')+`<circle cx="42" cy="78" r="9" fill="#111"/><circle cx="42" cy="78" r="18" fill="none" stroke="#111" stroke-width="4"/>`)
+];
+for(const e of document.querySelectorAll('[data-how]'))e.innerHTML=HOW[e.dataset.how]}
+$('howb').onclick=()=>{$('how').classList.add('on');$('how').firstElementChild.scrollTop=0};$('howx').onclick=()=>$('how').classList.remove('on');
 
 // home picture: bodies fade between blank and blended
 const HB=[{x:560,y:785,a:-.12,p:2},{x:186,y:640,a:0,p:0},{x:620,y:330,a:.2,p:1},{x:470,y:1090,a:1.35,p:3}];
