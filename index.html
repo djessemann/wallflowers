@@ -87,7 +87,7 @@ h1{font-family:var(--big);font-size:min(15.6vw,88px);line-height:1;margin:0 0 20
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--soft)}
 .seg button{padding:0;background:none!important}
 .seg button[aria-pressed=true]{background:var(--ink)!important;color:var(--bg)}
-#scene .seg button{min-height:44px}#secs{grid-template-columns:1fr 1fr 1.7fr}
+#scene .seg button{min-height:44px}#secs button{display:grid;place-items:center}#secs svg{width:28px;height:14px}
 #scene .lab{font-size:13px;margin-bottom:-4px}#scene button+.lab,#scene label+.lab{margin-top:auto}
 #names{display:grid;gap:6px;flex:1;align-content:start}
 #names div{display:grid;grid-template-columns:1fr 48px;height:46px;color:#111}
@@ -98,7 +98,7 @@ h1{font-family:var(--big);font-size:min(15.6vw,88px);line-height:1;margin:0 0 20
 <section class="scr" id="setup"><div class="in">
   <div id="scene"><canvas id="pv" width="450" height="630"></canvas>
     <div><button id="shuf">new room</button><label>photo<input type="file" id="photo" accept="image/*"></label>
-      <span class="lab">time to hide</span><div class="seg" id="secs" role="group" aria-label="time to hide"><button data-s="30">30s</button><button data-s="60">60s</button><button data-s="0">no limit</button></div>
+      <span class="lab">time to hide</span><div class="seg" id="secs" role="group" aria-label="time to hide"><button data-s="30">30s</button><button data-s="60">60s</button><button data-s="0" aria-label="no limit"><svg viewBox="0 0 32 16" aria-hidden="true"><path d="M16 8C13 4 11 2.5 8 2.5a5.5 5.5 0 0 0 0 11C11 13.5 13 12 16 8S21 2.5 24 2.5a5.5 5.5 0 0 1 0 11C21 13.5 19 12 16 8Z" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></button></div>
       <span class="lab">rounds</span><div class="seg" id="rnds" role="group" aria-label="rounds"><button data-r="1">1</button><button data-r="2">2</button><button data-r="3">3</button></div></div>
   </div>
   <div id="names"></div>
@@ -181,6 +181,51 @@ h1{font-family:var(--big);font-size:min(15.6vw,88px);line-height:1;margin:0 0 20
   </div>
   <div id="score"><div class="in"><h2 id="ttl"></h2><table><thead><tr><th></th><th>found</th><th>fooled</th><th id="tot"></th></tr></thead><tbody id="rows"></tbody></table><div class="end"><button class="big" id="again">again</button><label id="newp" for="photo">new photo</label></div></div></div>
 </section>
+
+<style>
+/* ipad, held upright: same layout as the phone, scaled up */
+@media (min-width:700px) and (min-height:900px) and (orientation:portrait){
+  body{font-size:clamp(20px,2.7vw,28px)}
+  .in{max-width:none}
+  .big{min-height:84px;font-size:32px}.alt{min-height:84px}
+  .two{gap:12px}
+  #home .in{padding:32px 32px calc(28px + var(--sb))}
+  h1{font-size:15.4vw;margin:0 0 32px -4px}
+  #how{padding:var(--st) 32px calc(28px + var(--sb))}
+  #how .list{margin:0 -32px 20px;padding:32px 32px 8px}
+  #how ol{max-width:none;min-height:100%;align-content:space-evenly}
+  #how li{grid-template-columns:17.6vw 1fr;gap:4vw;align-items:center}
+  #how .fig{height:22vw}#how .fig svg{width:17.6vw;height:22vw}
+  #how b{font-size:4.8vw}#how .pts{font-size:8vw}
+  #setup .in{padding:calc(32px + var(--st)) 32px calc(28px + var(--sb));gap:28px}
+  #scene{gap:24px}#scene>div{gap:14px}
+  #scene canvas{height:min(40vh,540px)}
+  #scene button,#scene label{min-height:68px}#scene .seg button{min-height:64px}
+  #scene .lab{font-size:18px;margin-bottom:-8px}
+  #secs svg{width:42px;height:21px}
+  #names{gap:10px}#names div{grid-template-columns:1fr 72px;height:68px}
+  #names input{font-size:24px;padding:0 22px}#names button{font-size:28px}#names #add{min-height:68px;font-size:30px}
+  #pass .in{padding:calc(40px + var(--st)) 32px calc(28px + var(--sb))}
+  #pass p{font-size:26px}#pass h2{font-size:18vw}
+  #pass .fig{inset:27% 0 calc(144px + var(--sb))}#pass .fig svg{position:absolute;inset:0}
+  #quit{right:16px;top:calc(20px + var(--st));min-height:64px;padding:0 24px;font-size:28px}
+  #top{height:76px}#pn,#done{padding:0 28px}#clock{font-size:42px}
+  #taps{gap:9px;padding-right:24px}#taps i{width:19px;height:19px}
+  #say{font-size:160px}#taken{top:20px;padding:10px 20px}
+  #tools{height:calc(300px + var(--sb))}#mode{height:68px}
+  .pan{padding:16px 32px 24px}
+  #pmove{gap:14px}#pmove svg{max-height:170px}
+  #ppaint{grid-template-columns:1fr 190px;grid-template-rows:1fr 52px;gap:14px}
+  #pick i{width:48px;height:48px}
+  #size{gap:10px}#size i{zoom:1.7}#size svg{width:58px;height:58px}
+  #rec{gap:8px}#undo{font-size:20px}
+  #score{padding-top:18px}#score .in{padding:0 32px calc(28px + var(--sb))}
+  #ttl{font-size:44px;margin-bottom:8px}.end{gap:12px}
+  #score table{margin-bottom:20px}#score th{font-size:18px;padding:0 20px 6px}
+  #score td{padding:12px 20px}#score td:last-child{font-size:30px}
+  #score.many td{padding:7px 20px;font-size:20px}#score.many table{margin-bottom:16px}#score.many .big{min-height:76px}
+}
+</style>
 
 <script>
 {
