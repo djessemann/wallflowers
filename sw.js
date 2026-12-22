@@ -1,12 +1,14 @@
 // Saves the whole game on the phone so it runs offline.
 // index.html refreshes itself whenever the phone is online.
 // If you change any other file in FILES, bump the number in CACHE.
-const CACHE = 'wallflowers-v2';
+const CACHE = 'wallflowers-v3';
 const FILES = [
   './',
   'manifest.webmanifest',
-  'martian-mono-latin.woff2',
-  'martian-mono-latin-ext.woff2',
+  'dynapuff-latin.woff2',
+  'dynapuff-latin-ext.woff2',
+  'rubik-latin.woff2',
+  'rubik-latin-ext.woff2',
   'icon-192.png',
   'icon-512.png',
   'icon-maskable-512.png',

@@ -22,4 +22,4 @@ Open it once from the home screen while online. After that it works offline.
 The game is `index.html`. `sw.js` makes it work offline. There's nothing to build.
 If you change a font, an icon or the manifest, bump the version number in `sw.js`.
 
-The font is Martian Mono, under the license in `OFL.txt`.
+The fonts are DynaPuff and Rubik, under the license in `OFL.txt`.
