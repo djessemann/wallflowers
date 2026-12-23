@@ -44,6 +44,7 @@ canvas{display:block;touch-action:none}
 #home .pic{flex:1;overflow:hidden;position:relative}
 #home .pic canvas{position:absolute;inset:0;width:100%;height:100%}
 #home .in{padding:20px 16px calc(16px + var(--sb))}
+#resume{width:100%;margin-bottom:8px}#resume[hidden]{display:none}
 h1{font-family:var(--big);font-size:min(15.6vw,88px);line-height:1;margin:0 0 20px -2px;font-weight:700;letter-spacing:-.03em}
 .two{display:grid;grid-template-columns:2fr 1fr;gap:8px}
 .alt{background:var(--soft);min-height:60px}
@@ -62,6 +63,7 @@ h1{font-family:var(--big);font-size:min(15.6vw,88px);line-height:1;margin:0 0 20
   <div class="pic"><canvas id="hc"></canvas></div>
   <div class="in">
     <h1>wallflowers</h1>
+    <button class="big" id="resume" hidden>keep playing</button>
     <div class="two"><button class="big" id="play">play</button><button class="alt" id="howb">how to</button></div>
   </div>
 </section>
@@ -69,7 +71,7 @@ h1{font-family:var(--big);font-size:min(15.6vw,88px);line-height:1;margin:0 0 20
   <div class="list"><ol>
     <li><span class="fig" data-how=0></span><div><b>set up</b><p>2 to 6 players share one phone.</p><p>use one of our rooms, or a photo of the one you’re in. harder rooms have more going on.</p><p>then choose how long you get to hide and how many rounds to play.</p></div></li>
     <li><span class="fig" data-how=1></span><div><b>hide</b><p>on your turn, pick a pose and drag your body to a spot. use two fingers to turn it.</p><p>then paint it to match what’s behind it. use the dropper to copy colors from the room. don’t let anyone watch.</p></div></li>
-    <li><span class="fig" data-how=2></span><div><b>pass</b><p>done, or out of time? pass the phone. everyone hides in the same room, and bodies can’t overlap.</p></div></li>
+    <li><span class="fig" data-how=2></span><div><b>pass</b><p>done, or out of time? pass the phone. everyone hides in the same room, and you can’t cover another body.</p></div></li>
     <li><span class="fig" data-how=3></span><div><b>seek</b><p>once everyone’s hidden, take turns finding the others. pinch to zoom. tap a body when you spot one.</p><p>you get 2 spare taps, so don’t guess too much.</p></div></li>
     <li><span class="fig pts">+1</span><div><b>score</b><p>+1 for each player you find.</p><p>+1 for each player who doesn’t find you.</p><p>points add up over each round. most points wins.</p></div></li>
   </ol></div>
@@ -143,7 +145,7 @@ h1{font-family:var(--big);font-size:min(15.6vw,88px);line-height:1;margin:0 0 20
 #stage canvas{position:absolute;inset:0;width:100%;height:100%}
 #say{position:absolute;inset:0;display:none;place-items:center;font-family:var(--big);font-size:80px;font-weight:700;letter-spacing:-.03em;background:var(--c);color:#111;z-index:2}
 #say.on{display:grid}
-#taken{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--hot);color:#111;padding:6px 12px;font-weight:600;display:none}
+#taken{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--hot);color:#111;padding:6px 12px;font-weight:600;white-space:nowrap;display:none}
 #tools{flex:none;height:calc(196px + var(--sb));padding-bottom:var(--sb);display:flex;flex-direction:column}
 #mode{height:44px}
 .pan{flex:1;display:none;padding:10px 12px 12px}.pan.on{display:grid}
@@ -174,7 +176,7 @@ h1{font-family:var(--big);font-size:min(15.6vw,88px);line-height:1;margin:0 0 20
 </style>
 <section class="scr" id="game">
   <div id="top"><span id="pn"></span><span id="clock"></span><span id="right"><button id="done">done</button><span id="taps"></span></span></div>
-  <div id="stage"><canvas id="cv"></canvas><span id="taken">taken</span><div id="say"></div></div>
+  <div id="stage"><canvas id="cv"></canvas><span id="taken" role="status">taken. move a bit</span><div id="say"></div></div>
   <div id="tools" class="in">
     <div class="seg" id="mode"><button data-m="move">move</button><button data-m="paint">paint</button></div>
     <div class="pan" id="pmove"></div>
@@ -305,18 +307,21 @@ function keepIn(b){
   b.x=clamp(b.x,-x0,W-x1);b.y=clamp(b.y,-y0,H-y1);
 }
 const Q=6,[oc,og]=mk(W/Q,H/Q,{willReadFrequently:true});
-function overlap(b,others){
-  if(!others.length)return false;
-  og.setTransform(1,0,0,1,0,0);og.globalCompositeOperation='source-over';og.clearRect(0,0,W,H);og.scale(1/Q,1/Q);
-  put(og,b,MASK[b.p]);og.globalCompositeOperation='destination-in';
-  const[t,tg]=mk(W/Q,H/Q);tg.scale(1/Q,1/Q);others.forEach(o=>put(tg,o,MASK[o.p]));
-  og.setTransform(1,0,0,1,0,0);og.drawImage(t,0,0);
-  const d=og.getImageData(0,0,W/Q,H/Q).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>120)n++;
-  return n>14;
+const AREA=HIT.map(d=>{let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>90)n++;return n/Q/Q});
+// true when a body is mostly on top of another. a little overlap is fine
+function covers(b,others){
+  let all=0;
+  for(const o of others){
+    og.setTransform(1,0,0,1,0,0);og.globalCompositeOperation='source-over';og.clearRect(0,0,W,H);og.scale(1/Q,1/Q);
+    put(og,b,MASK[b.p]);og.globalCompositeOperation='destination-in';put(og,o,MASK[o.p]);
+    const d=og.getImageData(0,0,W/Q,H/Q).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>120)n++;
+    all+=n;if(n>Math.min(AREA[b.p],AREA[o.p])*.5)return true;
+  }
+  return all>AREA[b.p]*.6;
 }
-function free(b,others){ // move to the nearest open spot
+function free(b,others){ // move to the nearest spot that isn't taken
   keepIn(b);const x=b.x,y=b.y;
-  for(let i=0;i<500&&overlap(b,others);i++){const r=i*3,a=i*2.4;b.x=x+Math.cos(a)*r;b.y=y+Math.sin(a)*r;keepIn(b)}
+  for(let i=0;i<500&&covers(b,others);i++){const r=i*3,a=i*2.4;b.x=x+Math.cos(a)*r;b.y=y+Math.sin(a)*r;keepIn(b)}
 }
 
 /* ---------- saved choices ---------- */
@@ -761,10 +766,10 @@ function room(g,seed,lv=1,type=0){
 }
 const TYPES=11;
 const [scene,sg]=mk(W*R,H*R);
-let seed0=0,recent=[];
+let seed0=0,recent=[],pic=null; // pic: the room as a file, for the saved game
 // a new kind of room each time, without repeating the last few
 function newKind(){const a=[...Array(TYPES).keys()].filter(t=>!recent.includes(t)),t=a[Math.random()*a.length|0];recent=[t,...recent].slice(0,7);return t}
-function newRoom(seed=Math.random()*1e9|0,type=newKind()){isPhoto=false;seed0=seed;sg.setTransform(R,0,0,R,0,0);room(sg,seed,level,type);levels();preview()}
+function newRoom(seed=Math.random()*1e9|0,type=newKind()){isPhoto=false;pic=null;seed0=seed;sg.setTransform(R,0,0,R,0,0);room(sg,seed,level,type);levels();preview()}
 function preview(){$('pv').getContext('2d').drawImage(scene,0,0,450,630)}
 
 /* ---------- screens ---------- */
@@ -813,11 +818,36 @@ $('shuf').onclick=()=>newRoom();
 function levels(){for(const b of $('lvl').children)b.setAttribute('aria-pressed',!isPhoto&&b.dataset.l==level)}
 for(const b of $('lvl').children)b.onclick=()=>{level=+b.dataset.l;save();newRoom(seed0,recent[0])};
 $('photo').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const u=URL.createObjectURL(f),im=new Image();
-  im.onload=()=>{const s=Math.max(W*R/im.naturalWidth,H*R/im.naturalHeight),w=im.naturalWidth*s,h=im.naturalHeight*s;sg.setTransform(1,0,0,1,0,0);sg.imageSmoothingQuality='high';sg.drawImage(im,(W*R-w)/2,(H*R-h)/2,w,h);isPhoto=true;levels();preview();URL.revokeObjectURL(u);if(cur=='game'&&S?.kind=='end'&&!G.done)nextRound()};
+  im.onload=()=>{const s=Math.max(W*R/im.naturalWidth,H*R/im.naturalHeight),w=im.naturalWidth*s,h=im.naturalHeight*s;sg.setTransform(1,0,0,1,0,0);sg.imageSmoothingQuality='high';sg.drawImage(im,(W*R-w)/2,(H*R-h)/2,w,h);isPhoto=true;pic=null;levels();preview();URL.revokeObjectURL(u);if(cur=='game'&&S?.kind=='end'&&!G.done)nextRound()};
   im.onerror=()=>URL.revokeObjectURL(u);im.src=u};
 
 /* ---------- game ---------- */
 let G=null; // {pl:[{name,col,body,found:Set,tot}], phase, i:whose turn, k:turns done, r:round from 0, n:rounds}
+// the game is saved before each turn, so it's still there if the app closes
+const db=async(how,...a)=>{
+  const d=await new Promise((y,n)=>{const r=indexedDB.open('wallflowers',1);r.onupgradeneeded=()=>r.result.createObjectStore('game');r.onsuccess=()=>y(r.result);r.onerror=()=>n(r.error)});
+  try{return await new Promise((y,n)=>{const t=d.transaction('game',how=='get'?'readonly':'readwrite'),q=t.objectStore('game')[how](...a);t.oncomplete=()=>y(q.result);t.onerror=t.onabort=()=>n(t.error)})}finally{d.close()}
+};
+const file=(c,...a)=>new Promise(y=>c.toBlob(y,...a));
+let saving=Promise.resolve(),saved=null; // one at a time, in order
+function keep(phase=G.phase){
+  const room=pic||=isPhoto?file(scene,'image/jpeg',.95):file(scene),d={phase,r:G.r,n:G.n,i:G.i,k:G.k,isPhoto,seed:seed0,kind:recent[0]};
+  const pl=G.pl.map(({name,tot,found,body:b})=>({name,tot,found:[...found],body:b&&{x:b.x,y:b.y,a:b.a,p:b.p},img:b&&(b.img||=file(b.c))}));
+  saving=saving.then(async()=>{d.room=await room;for(const p of pl)p.img=await p.img;d.pl=pl;await db('put',d,'now')}).catch(()=>{});
+}
+function offer(d){saved=d;$('resume').hidden=!d;$('play').textContent=d?'new game':'play';$('play').className=d?'alt':'big'}
+function forget(){offer(null);saving=saving.then(()=>db('delete','now')).catch(()=>{})}
+$('resume').onclick=async()=>{
+  const d=saved;if(!d)return;saved=null;
+  try{
+    const[room,...im]=await Promise.all([d.room,...d.pl.map(p=>p.img)].map(b=>b&&createImageBitmap(b)));
+    const pl=d.pl.map((p,i)=>{let body=null;if(p.body){body={...newBody(),...p.body,img:Promise.resolve(p.img)};body.g.drawImage(im[i],0,0)}return{name:p.name,col:COL[i],dark:DARK[i],tot:p.tot,found:new Set(p.found),body}});
+    sg.setTransform(1,0,0,1,0,0);sg.drawImage(room,0,0);isPhoto=d.isPhoto;seed0=d.seed;recent=[d.kind,...recent].slice(0,7);pic=Promise.resolve(d.room);
+    G={r:d.r,n:d.n,i:d.i,k:d.k,phase:d.phase,done:false,pl};
+  }catch{forget();return}
+  if(G.phase=='end')end();else pass();
+};
+db('get','now').then(d=>{if(d&&!G)offer(d)}).catch(()=>{});
 $('start').onclick=()=>{G={r:-1,n:rounds,pl:names.map((n,i)=>({name:n.trim()||DEF[i],col:COL[i],dark:DARK[i],tot:0}))};nextRound()};
 function nextRound(){G.r++;G.done=false;for(const p of G.pl){p.body=null;p.found=new Set()}phase('hide');pass()}
 // a different player goes first each round
@@ -826,9 +856,9 @@ function turn(){G.i=(G.i+1)%G.pl.length;return++G.k<G.pl.length}
 function pass(){
   const p=G.pl[G.i];$('pass').style.background=p.col;$('who').textContent=p.name;$('go').textContent=G.phase;
   $('pfig').innerHTML=svg((G.i+(G.phase=='seek'?1:0))%4,G.phase=='hide'?'#fff':p.dark,[-14,12,-8,16,-20,8][G.i]);
-  $('rnd').textContent=G.n>1?`round ${G.r+1} of ${G.n}`:'';$('quit').textContent='×';$('quit').classList.remove('sure');show('pass');
+  $('rnd').textContent=G.n>1?`round ${G.r+1} of ${G.n}`:'';$('quit').textContent='×';$('quit').classList.remove('sure');show('pass');keep();
 }
-$('quit').onclick=e=>{if(e.target.textContent=='×'){e.target.textContent='quit?';e.target.classList.add('sure');return}G=null;show('home')};
+$('quit').onclick=e=>{if(e.target.textContent=='×'){e.target.textContent='quit?';e.target.classList.add('sure');return}G=null;forget();show('home')};
 $('go').onclick=()=>G.phase=='hide'?startHide():startSeek();
 $('again').onclick=()=>{if(!isPhoto)newRoom();if(!G.done)return nextRound();listNames();preview();show('setup')};
 
@@ -838,7 +868,7 @@ function size(){const r=$('stage').getBoundingClientRect(),d=Math.min(devicePixe
 new ResizeObserver(()=>{if(cur=='game'){size();kick()}}).observe($('stage'));
 const fit=()=>Math.min(cw/W,ch/H);
 function aim(now){
-  if(S&&S.kind=='hide'&&S.mode=='paint'){T.x=S.b.x;T.y=S.b.y;T.s=Math.min(cw,ch)/236}
+  if(S&&S.kind=='hide'&&S.mode=='paint'&&!S.look){T.x=S.b.x;T.y=S.b.y;T.s=Math.min(cw,ch)/236}
   else{T.x=W/2;T.y=H/2;T.s=fit()}
   if(now||still)Object.assign(V,T);
 }
@@ -856,24 +886,27 @@ function startHide(){
   S={kind:'hide',b,mode:'move',left:secs||Infinity,others:G.pl.filter(q=>q!=p&&q.body).map(q=>q.body),rec:[]};free(b,S.others);
   at=[.17,.3];brush=1;chrome('hide');setMode('move');setPose(0);setCol();recents();sizes();show('game');
 }
-function setMode(m){if(m=='paint'&&S.bad)return;S.mode=m;for(const b of $('mode').children)b.setAttribute('aria-pressed',b.dataset.m==m);$('pmove').classList.toggle('on',m=='move');$('ppaint').classList.toggle('on',m=='paint');dropper(false);aim();kick()}
+function setMode(m){if(m=='paint'&&taken())return;S.mode=m;for(const b of $('mode').children)b.setAttribute('aria-pressed',b.dataset.m==m);$('pmove').classList.toggle('on',m=='move');$('ppaint').classList.toggle('on',m=='paint');dropper(false);aim();kick()}
 for(const b of $('mode').children)b.onclick=()=>setMode(b.dataset.m);
-function check(){S.bad=overlap(S.b,S.others);$('taken').style.display=S.bad?'block':'none';$('done').disabled=$('mode').children[1].disabled=S.bad}
+// only say "taken" when you go to paint or finish. saying it as you drag would show where the others are
+function bad(on){S.bad=on;$('taken').style.display=on?'block':'none'}
+function taken(){bad(covers(S.b,S.others));if(S.bad)kick();return S.bad}
 $('pmove').innerHTML=['stand','star','sit','ball'].map((n,i)=>`<button data-p="${i}" aria-label="${n}">${svg(i,'currentColor')}</button>`).join('')+`<button id="turn" aria-label="turn"><svg viewBox="-60 -60 120 120" aria-hidden="true"><path d="M26 -22A34 34 0 1 0 34 6" fill="none" stroke="currentColor" stroke-width="10"/><path d="M40 -44V-8H4Z" fill="currentColor"/></svg></button>`;
-function setPose(p){S.b.p=p;skin(S.b);keepIn(S.b);for(const b of $('pmove').querySelectorAll('[data-p]'))b.setAttribute('aria-pressed',b.dataset.p==p);check();kick()}
+function setPose(p){S.b.p=p;skin(S.b);keepIn(S.b);for(const b of $('pmove').querySelectorAll('[data-p]'))b.setAttribute('aria-pressed',b.dataset.p==p);bad(false);kick()}
 for(const b of $('pmove').querySelectorAll('[data-p]'))b.onclick=()=>setPose(+b.dataset.p);
-$('turn').onclick=()=>{S.b.a+=Math.PI/8;keepIn(S.b);check();kick()};
-// done asks "sure?" first. it goes back after 3 seconds, or if you touch anything else
-let sureT=0,sureAt=0;
-function sure(on){clearTimeout(sureT);$('done').textContent=on?'sure?':'done';$('done').classList.toggle('sure',on);if(on)sureT=setTimeout(sure,3000,false)}
+$('turn').onclick=()=>{S.b.a+=Math.PI/8;keepIn(S.b);bad(false);kick()};
+// done asks "sure?" first and shows the whole room without the outline, the way the others will see it.
+// touch anything else to go back
+let sureAt=0;
+function sure(on){$('done').textContent=on?'sure?':'done';$('done').classList.toggle('sure',on);if(!S)return;S.look=on;if(on)dropper(false);aim();kick()}
 $('done').onclick=e=>{
   if(!S||S.over)return;
-  if(!$('done').classList.contains('sure')){sureAt=e.timeStamp;sure(true)}
+  if(!$('done').classList.contains('sure')){if(!taken()){sureAt=e.timeStamp;sure(true)}}
   else if(e.timeStamp-sureAt>300)endHide(); // a quick double tap doesn't count
 };
-addEventListener('pointerdown',e=>{if(e.target!=$('done')&&$('done').classList.contains('sure'))sure(false)},true);
+addEventListener('pointerdown',e=>{if(e.target==$('done')||!$('done').classList.contains('sure'))return;if(e.target==cv&&S?.mode=='paint')e.stopPropagation();sure(false)},true); // that touch shouldn't paint
 function endHide(timeup){
-  const b=S.b;S.over=true;b.ops=[];sure(false);if(S.bad)free(b,S.others);
+  const b=S.b;S.over=true;b.ops=[];sure(false);bad(false);free(b,S.others);
   const next=()=>{S=null;if(!turn())phase('seek');pass()};
   if(timeup){say('time');setTimeout(next,1000)}else next();
 }
@@ -937,7 +970,10 @@ function startSeek(){
 function drawTaps(){$('taps').innerHTML=Array.from({length:S.max},(_,i)=>`<i class="${i<S.taps?'':'x'}"></i>`).join('')}
 function guess(x,y){
   if(x<0||y<0||x>W||y>H)return;
-  const me=G.pl[G.i];let j=-1;G.pl.forEach((p,k)=>{if(hits(p.body,x,y)&&(j<0||j==G.i))j=k});
+  const me=G.pl[G.i],top=[...new Set([...S.hit.map(h=>h.j).reverse(),...G.pl.map((_,i)=>G.pl.length-1-i)])];
+  // bodies can overlap, so take the one on top. otherwise the closest call goes to one you haven't found
+  let j=top.find(k=>solid(G.pl[k].body.p,...local(G.pl[k].body,x,y)))??-1;
+  if(j<0){const near=top.filter(k=>hits(G.pl[k].body,x,y));j=near.find(k=>k!=G.i&&!me.found.has(k))??near[0]??-1}
   if(j==G.i){S.miss.push({x,y,t:now,me:1});kick();return}
   if(j>=0&&me.found.has(j))return;
   S.taps--;
@@ -952,6 +988,7 @@ function endSeek(){
 
 /* reveal */
 function end(){
+  if(G.r+1<G.n)keep('end');else forget(); // saved before the points are added
   $('score').classList.toggle('many',G.pl.length>4);
   const sc=G.pl.map((p,i)=>{const f=p.found.size,h=G.pl.filter((q,k)=>k!=i&&!q.found.has(i)).length;p.tot+=f+h;return{p,f,h}}).sort((a,b)=>b.p.tot-a.p.tot);
   const last=G.done=G.r+1>=G.n,win=sc.filter(r=>r.p.tot==sc[0].p.tot);
@@ -978,7 +1015,7 @@ cv.onpointermove=e=>{
   const dx=e.clientX-p.x,dy=e.clientY-p.y,o=[...ptr].find(([k])=>k!=e.pointerId)?.[1];
   if(S.kind=='hide'&&S.mode=='move'){
     if(o){S.b.a+=Math.atan2(e.clientY-o.y,e.clientX-o.x)-Math.atan2(p.y-o.y,p.x-o.x);S.b.x+=dx/2/V.s;S.b.y+=dy/2/V.s}else{S.b.x+=dx/V.s;S.b.y+=dy/V.s}
-    keepIn(S.b);check();
+    keepIn(S.b);bad(false);
   }
   if(S.kind!='hide'){
     if(o){const r=cv.getBoundingClientRect(),d0=Math.hypot(p.x-o.x,p.y-o.y),d1=Math.hypot(e.clientX-o.x,e.clientY-o.y);zoom(d1/Math.max(d0,1),(e.clientX+o.x)/2-r.left,(e.clientY+o.y)/2-r.top);V.x-=dx/2/V.s;V.y-=dy/2/V.s}
@@ -1015,7 +1052,7 @@ function draw(){
   g.drawImage(scene,0,0,W,H);let busy=false;
   if(!S)return busy;
   if(S.kind=='hide'){
-    if(S.mode=='move'){ring(g,S.b,S.bad?'#ff4a26':'#111',7);ring(g,S.b,'#fff',4)}
+    if(S.mode=='move'&&!S.look){ring(g,S.b,S.bad?'#ff4a26':'#111',7);ring(g,S.b,'#fff',4)}
     if(S.drop){ring(g,S.b,'#111',3);ring(g,S.b,'#fff',2);g.save();bodyClip(g,S.b);g.drawImage(scene,0,0,W,H);g.restore();if(S.at)loupe(g,d)}
     else put(g,S.b,S.b.c);
   }
