@@ -22,8 +22,9 @@
 @font-face{font-family:"DynaPuff";font-weight:400 700;font-display:swap;src:url(dynapuff-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:"DynaPuff";font-weight:400 700;font-display:swap;src:url(dynapuff-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root{--big:"DynaPuff","Rubik",system-ui,sans-serif;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);color-scheme:light dark;--bg:light-dark(#fff,#131313);--ink:light-dark(#111,#f5f5f5);--soft:light-dark(#ececec,#2a2a2a);--hot:#ff4a26}
-/* iphones blur the page for about 28px below the clock in home screen apps, so start below that */
-:root.app{--st:calc(env(safe-area-inset-top,0px) + 28px)}
+/* iphones blur the page for about 40px below the clock in home screen apps, and a page can't turn it off. so start below that */
+:root.app{--st:calc(env(safe-area-inset-top,0px) + 40px)}
+:root.app #home{padding-top:var(--st)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
@@ -83,7 +84,7 @@ h1{font-family:var(--big);font-size:min(15.6vw,88px);line-height:1;margin:0 0 20
 
 <style>
 #setup{padding-top:var(--st)}
-:root.app #setup .in{padding-top:4px}
+:root.app #setup .in{padding-top:0}
 #setup .in{padding:12px 16px calc(16px + var(--sb));flex:1;display:flex;flex-direction:column;gap:16px;overflow-y:auto}
 #scene{display:grid;grid-template-columns:auto 1fr;gap:12px}
 #scene canvas{height:min(30vh,52vw,300px);aspect-ratio:5/7;background:var(--soft)}
@@ -209,7 +210,7 @@ h1{font-family:var(--big);font-size:min(15.6vw,88px);line-height:1;margin:0 0 20
   #how li{grid-template-columns:17.6vw 1fr;gap:4vw;align-items:center}
   #how .fig{height:22vw}#how .fig svg{width:17.6vw;height:22vw}
   #how b{font-size:4.8vw}#how .pts{font-size:8vw}
-  #setup .in{padding:32px 32px calc(28px + var(--sb));gap:28px}
+  #setup .in{padding:32px 32px calc(28px + var(--sb));gap:28px}:root.app #setup .in{padding-bottom:calc(14px + var(--sb));gap:20px}
   #scene{gap:24px}#scene>div{gap:14px}
   #scene canvas{height:min(30vh,420px)}
   #scene button,#scene label{min-height:68px}#opts{gap:24px}#opts button{min-height:64px}
