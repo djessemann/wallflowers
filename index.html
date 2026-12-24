@@ -25,6 +25,8 @@
 /* iphones blur the page for about 40px below the clock in home screen apps, and a page can't turn it off. so start below that */
 :root.app{--st:calc(env(safe-area-inset-top,0px) + 40px)}
 :root.app #home{padding-top:var(--st)}
+/* the game's top row is plain and needs the room, so it sits right under the clock */
+:root.app #game,:root.app .strip.game{--st:calc(env(safe-area-inset-top,0px) + 4px)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
@@ -140,22 +142,23 @@ h1{font-family:var(--big);font-size:min(15.6vw,88px);line-height:1;margin:0 0 20
 
 <style>
 #game{padding-top:var(--st)}
-#top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:52px;flex:none;position:relative}
-#pn{background:var(--c);color:#111;align-self:stretch;display:flex;align-items:center;padding:0 14px;font-weight:600;white-space:nowrap;overflow:hidden;justify-self:start;max-width:100%}
-#clock{font-family:var(--big);font-size:26px;font-weight:700;padding:0 14px;font-variant-numeric:tabular-nums}
-#clock.hot{color:var(--hot)}
-#right{justify-self:end;align-self:stretch;display:flex;align-items:center}
-#done{background:var(--ink);color:var(--bg);align-self:stretch;font-weight:600;padding:0 18px;min-width:82px}
-#done.sure{background:var(--hot);color:#111}
-#taps{display:flex;gap:5px;padding-right:14px}
+#top{display:flex;align-items:center;gap:16px;height:52px;padding:0 16px;flex:none}
+#pn{flex:1;min-width:0;display:flex;align-items:center;gap:10px;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden}
+#pn::before{content:"";flex:none;width:16px;height:16px;border-radius:50%;background:var(--c)}
+#clock{font-family:var(--big);font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+#clock.hot{color:var(--hot)}#clock:empty{display:none}
+#row{display:grid;grid-template-columns:1fr 30%;gap:8px;height:44px}#row button{min-height:0}
+/* the player's color, so it doesn't look like a third tab */
+#done{background:var(--c);color:#111;font-weight:600;padding:0}
+#done.sure{background:var(--ink);color:var(--bg)}
+#taps{display:flex;gap:5px}
 #taps i{width:11px;height:11px;border-radius:50%;background:var(--ink)}#taps i.x{background:none;box-shadow:inset 0 0 0 2px var(--soft)}
-#stage{flex:1;position:relative;overflow:hidden;background:var(--soft)}
+#stage{flex:1;position:relative;overflow:hidden}
 #stage canvas{position:absolute;inset:0;width:100%;height:100%}
 #say{position:absolute;inset:0;display:none;place-items:center;font-family:var(--big);font-size:80px;font-weight:700;letter-spacing:-.03em;background:var(--c);color:#111;z-index:2}
 #say.on{display:grid}
 #taken{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--hot);color:#111;padding:6px 12px;font-weight:600;white-space:nowrap;display:none}
 #tools{flex:none;height:calc(196px + var(--sb));padding-bottom:var(--sb);display:flex;flex-direction:column}
-#mode{height:44px}
 .pan{flex:1;display:none;padding:10px 12px 12px}.pan.on{display:grid}
 #pmove{grid-template-columns:repeat(5,1fr);gap:8px}
 #pmove button{padding:8px 0;min-height:0;background:var(--soft);display:grid;place-items:center}
@@ -183,10 +186,10 @@ h1{font-family:var(--big);font-size:min(15.6vw,88px);line-height:1;margin:0 0 20
 #score td:first-child{text-align:left;font-weight:600;overflow-wrap:anywhere}#score td:last-child{font-family:var(--big);font-weight:700;font-size:20px}
 </style>
 <section class="scr" id="game">
-  <div id="top"><span id="pn"></span><span id="clock"></span><span id="right"><button id="done">done</button><span id="taps"></span></span></div>
+  <div id="top"><span id="pn"></span><span id="taps"></span><span id="clock"></span></div>
   <div id="stage"><canvas id="cv"></canvas><span id="taken" role="status">taken. move a bit</span><div id="say"></div></div>
   <div id="tools" class="in">
-    <div class="seg" id="mode"><button data-m="move">move</button><button data-m="paint">paint</button></div>
+    <div id="row"><div class="seg" id="mode"><button data-m="move">move</button><button data-m="paint">paint</button></div><button id="done">done</button></div>
     <div class="pan" id="pmove"></div>
     <div class="pan" id="ppaint">
       <div id="pick" role="img" aria-label="color picker. left to right changes color, top to bottom goes light to dark"><canvas width="240" height="100"></canvas><i></i></div>
@@ -224,10 +227,10 @@ h1{font-family:var(--big);font-size:min(15.6vw,88px);line-height:1;margin:0 0 20
   #pass p{font-size:26px}#pass h2{font-size:18vw}
   #pass .fig{inset:27% 0 calc(144px + var(--sb))}#pass .fig svg{position:absolute;inset:0}
   #quit{right:12px;top:calc(16px + var(--st));min-width:112px;min-height:112px;padding:0 20px;font-size:120px}#quit.sure{font-size:44px}#pass #rnd:empty+p{padding-bottom:36px}
-  #top{height:76px}#pn,#done{padding:0 28px}#done{min-width:124px}#clock{font-size:42px}
-  #taps{gap:9px;padding-right:24px}#taps i{width:19px;height:19px}
+  #top{height:76px;padding:0 32px;gap:28px}#pn{gap:16px;font-size:inherit}#pn::before{width:26px;height:26px}#clock{font-size:42px}
+  #taps{gap:9px}#taps i{width:19px;height:19px}
   #say{font-size:160px}#taken{top:20px;padding:10px 20px}
-  #tools{height:calc(300px + var(--sb))}#mode{height:68px}
+  #tools{height:calc(300px + var(--sb))}#row{height:68px;gap:14px}
   .pan{padding:16px 32px 24px}
   #pmove{gap:14px}#pmove svg{max-height:170px}
   #ppaint{grid-template-columns:1fr 290px;grid-template-rows:1fr 52px;gap:14px}
@@ -785,7 +788,7 @@ let cur='home';
 // iphones color the area around the clock to match whatever solid thing is pinned at the top, and remember that color
 // until the element is gone. so every screen gets a new strip in its own color. it covers the empty space below the clock too
 let strip=null;
-function paintTop(){strip?.remove();strip=document.createElement('div');strip.className='strip';strip.style.backgroundColor=getComputedStyle($(cur)).backgroundColor;document.body.append(strip)}
+function paintTop(){strip?.remove();strip=document.createElement('div');strip.className='strip '+cur;strip.style.backgroundColor=getComputedStyle($(cur)).backgroundColor;document.body.append(strip)}
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>paintTop());
 function show(id){cur=id;for(const s of document.querySelectorAll('.scr'))s.classList.toggle('on',s.id==id);paintTop();if(id=='game')size();kick()}
 // how to pictures: a body on striped wallpaper, step by step
@@ -890,7 +893,7 @@ const toScene=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left-cw
 let S=null; // current turn
 function chrome(k){
   const p=G.pl[G.i];$('game').style.setProperty('--c',p.col);$('say').classList.remove('on');$('taken').style.display='none';
-  $('pn').textContent=p.name;$('top').style.display=k=='end'?'none':'';$('done').style.display=k=='hide'?'':'none';$('taps').style.display=k=='seek'?'':'none';
+  $('pn').textContent=p.name;$('top').style.display=k=='end'?'none':'';$('taps').style.display=k=='seek'?'':'none';
   $('tools').style.display=k=='hide'?'':'none';$('score').style.display=k=='end'?'block':'none';
 }
 /* hide */
