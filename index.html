@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Wallflowers</title>
-<meta name="description" content="A pass-the-phone hide-and-seek game for 2 to 6 players.">
+<meta name="description" content="A pass-the-device hide-and-seek game for 2 to 6 players.">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)">
 <meta name="theme-color" content="#131313" media="(prefers-color-scheme:dark)">
 <meta name="mobile-web-app-capable" content="yes">
@@ -28,13 +28,15 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+html{background:var(--bg)}
 body{background:var(--bg);color:var(--ink);font:400 15px/1.4 "Rubik",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button,input{font:inherit;color:inherit;border:0;border-radius:0;margin:0;background:none}
 button{min-height:44px;padding:0 14px;cursor:pointer;touch-action:manipulation}
 button:disabled{opacity:.3}
 :focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 .big{background:var(--ink);color:var(--bg);min-height:60px;font-family:var(--big);font-size:22px;font-weight:600;width:100%}
-.scr{position:fixed;inset:0;display:none;flex-direction:column}
+.scr{position:fixed;inset:0;display:none;flex-direction:column;background-color:var(--bg)}
+.strip{position:fixed;top:0;left:0;right:0;height:var(--st);z-index:9}
 .scr.on{display:flex}
 .in{width:100%;max-width:560px;margin-inline:auto}
 canvas{display:block;touch-action:none}
@@ -73,9 +75,9 @@ h1{font-family:var(--big);font-size:min(15.6vw,88px);line-height:1;margin:0 0 20
 </section>
 <div id="how" role="dialog" aria-label="how to play">
   <div class="list"><ol>
-    <li><span class="fig" data-how=0></span><div><b>set up</b><p>2 to 6 players share one phone.</p><p>use one of our rooms, or a photo of the one you’re in. harder rooms have more going on.</p><p>then choose how long you get to hide and how many rounds to play.</p></div></li>
+    <li><span class="fig" data-how=0></span><div><b>set up</b><p>2 to 6 players share one device.</p><p>use one of our rooms, or a photo of the one you’re in. harder rooms have more going on.</p><p>then choose how long you get to hide and how many rounds to play.</p></div></li>
     <li><span class="fig" data-how=1></span><div><b>hide</b><p>on your turn, pick a pose and drag your body to a spot. use two fingers to turn it.</p><p>then paint it to match what’s behind it. use the dropper to copy colors from the room. don’t let anyone watch.</p></div></li>
-    <li><span class="fig" data-how=2></span><div><b>pass</b><p>done, or out of time? pass the phone. everyone hides in the same room, and you can’t cover another body.</p></div></li>
+    <li><span class="fig" data-how=2></span><div><b>pass</b><p>done, or out of time? pass the device. everyone hides in the same room, and you can’t cover another body.</p></div></li>
     <li><span class="fig" data-how=3></span><div><b>seek</b><p>once everyone’s hidden, take turns finding the others. pinch to zoom. tap a body when you spot one.</p><p>you get 2 spare taps, so don’t guess too much.</p></div></li>
     <li><span class="fig pts">+1</span><div><b>score</b><p>+1 for each player you find.</p><p>+1 for each player who doesn’t find you.</p><p>points add up over each round. most points wins.</p></div></li>
   </ol></div>
@@ -780,7 +782,12 @@ function preview(){$('pv').getContext('2d').drawImage(scene,0,0,450,630)}
 
 /* ---------- screens ---------- */
 let cur='home';
-function show(id){cur=id;for(const s of document.querySelectorAll('.scr'))s.classList.toggle('on',s.id==id);if(id=='game')size();kick()}
+// iphones color the area around the clock to match whatever solid thing is pinned at the top, and remember that color
+// until the element is gone. so every screen gets a new strip in its own color. it covers the empty space below the clock too
+let strip=null;
+function paintTop(){strip?.remove();strip=document.createElement('div');strip.className='strip';strip.style.backgroundColor=getComputedStyle($(cur)).backgroundColor;document.body.append(strip)}
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>paintTop());
+function show(id){cur=id;for(const s of document.querySelectorAll('.scr'))s.classList.toggle('on',s.id==id);paintTop();if(id=='game')size();kick()}
 // how to pictures: a body on striped wallpaper, step by step
 {const wall=(id,a,b)=>`<pattern id="${id}" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="translate(6)"><path fill="${a}" d="M0 0h28v28H0z"/><path fill="${b}" d="M0 0h14v28H0z"/></pattern>`;
 const man=(p,fill,x=56,y=70,k=.58,more='')=>`<path transform="translate(${x} ${y}) scale(${k})" d="${PATH[p]}" fill="${fill}" ${more}/>`;
@@ -1097,7 +1104,7 @@ addEventListener('visibilitychange',()=>{last=0});
 addEventListener('resize',kick);
 document.addEventListener('gesturestart',e=>e.preventDefault());
 
-setSecs(secs);setRounds(rounds);newRoom();kick();document.fonts?.ready.then(kick);
+setSecs(secs);setRounds(rounds);newRoom();paintTop();kick();document.fonts?.ready.then(kick);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>

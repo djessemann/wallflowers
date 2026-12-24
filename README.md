@@ -1,6 +1,6 @@
 # Wallflowers
 
-A pass-the-phone hide-and-seek game for 2 to 6 players.
+A pass-the-device hide-and-seek game for 2 to 6 players.
 
 Play: https://djessemann.github.io/wallflowers/
 
@@ -8,11 +8,11 @@ Play: https://djessemann.github.io/wallflowers/
 2. **Seek.** Tap the others.
 3. **Score.** +1 for each player you find, +1 for each player you fool.
 
-Use a generated room or your own photo. Photos stay on your phone.
+Use a generated room or your own photo. Photos stay on your device.
 
-## Put it on your phone
+## Put it on your phone or iPad
 
-- **iPhone:** open the link in Safari, tap Share, then Add to Home Screen.
+- **iPhone or iPad:** open the link in Safari, tap Share, then Add to Home Screen.
 - **Android:** open the link in Chrome, tap the menu, then Add to Home screen.
 
 Open it once from the home screen while online. After that it works offline.
