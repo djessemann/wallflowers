@@ -24,9 +24,8 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   // Other apps can share this domain, so only remove our own old caches.
-  // The game used to be called Wallflowers.
   e.waitUntil(caches.keys()
-    .then(ks => Promise.all(ks.filter(k => /^(sneakers|wallflowers)-/.test(k) && k !== CACHE).map(k => caches.delete(k))))
+    .then(ks => Promise.all(ks.filter(k => k.startsWith('sneakers-') && k !== CACHE).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 

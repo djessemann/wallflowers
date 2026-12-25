@@ -53,7 +53,8 @@ canvas{display:block;touch-action:none}
 #home .pic canvas{position:absolute;inset:0;width:100%;height:100%}
 #home .in{padding:20px 16px calc(16px + var(--sb))}
 #resume{width:100%;margin-bottom:8px}#resume[hidden]{display:none}
-h1{font-family:var(--big);font-size:min(15.6vw,88px);line-height:1;margin:0 0 20px -2px;font-weight:700;letter-spacing:-.03em}
+/* "sneakers" is about 4.5 times as wide as its font size. this makes it as wide as the buttons */
+h1{font-family:var(--big);font-size:min((100vw - 32px)/4.54,116px);line-height:1;margin:0 0 20px -1px;white-space:nowrap;font-weight:700;letter-spacing:-.03em}
 .two{display:grid;grid-template-columns:2fr 1fr;gap:8px}
 .alt{background:var(--soft);min-height:60px}
 #how{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;padding:var(--st) 16px calc(16px + var(--sb));z-index:5}
@@ -208,7 +209,7 @@ h1{font-family:var(--big);font-size:min(15.6vw,88px);line-height:1;margin:0 0 20
   .big{min-height:84px;font-size:32px}.alt{min-height:84px}
   .two{gap:12px}
   #home .in{padding:32px 32px calc(28px + var(--sb))}
-  h1{font-size:15.4vw;margin:0 0 32px -4px}
+  h1{font-size:calc((100vw - 64px)/4.54);margin:0 0 32px -2px}
   #how{padding:var(--st) 32px calc(28px + var(--sb))}
   #how .list{margin:0 -32px 20px;padding:32px 32px 8px}
   #how ol{max-width:none;min-height:100%;align-content:space-evenly}
@@ -336,8 +337,7 @@ function free(b,others){ // move to the nearest spot that isn't taken
 }
 
 /* ---------- saved choices ---------- */
-// saved under the game's first name, wallflower. keep it, or people lose their names and unfinished games
-let store={};try{store=JSON.parse(localStorage.getItem('wallflower')||'{}')}catch{}
+let store={};try{store=JSON.parse(localStorage.getItem('sneakers')||'{}')}catch{}
 let level=[0,1,2].includes(store.level)?store.level:1,isPhoto=false;
 
 /* ---------- room ---------- */
@@ -816,7 +816,7 @@ function drawHome(t){
 
 /* setup */
 let names=Array.isArray(store.names)&&store.names.length>1?store.names.slice(0,6).map(String):['one','two','three'],secs=[30,60,0].includes(store.secs)?store.secs:60,rounds=[1,2,3].includes(store.rounds)?store.rounds:1;
-const save=()=>{try{localStorage.setItem('wallflower',JSON.stringify({names,secs,rounds,level}))}catch{}};
+const save=()=>{try{localStorage.setItem('sneakers',JSON.stringify({names,secs,rounds,level}))}catch{}};
 const DEF=['one','two','three','four','five','six'];
 function listNames(){
   const n=$('names');n.textContent='';
@@ -842,7 +842,7 @@ $('photo').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return
 let G=null; // {pl:[{name,col,body,found:Set,tot}], phase, i:whose turn, k:turns done, r:round from 0, n:rounds}
 // the game is saved before each turn, so it's still there if the app closes
 const db=async(how,...a)=>{
-  const d=await new Promise((y,n)=>{const r=indexedDB.open('wallflowers',1);r.onupgradeneeded=()=>r.result.createObjectStore('game');r.onsuccess=()=>y(r.result);r.onerror=()=>n(r.error)});
+  const d=await new Promise((y,n)=>{const r=indexedDB.open('sneakers',1);r.onupgradeneeded=()=>r.result.createObjectStore('game');r.onsuccess=()=>y(r.result);r.onerror=()=>n(r.error)});
   try{return await new Promise((y,n)=>{const t=d.transaction('game',how=='get'?'readonly':'readwrite'),q=t.objectStore('game')[how](...a);t.oncomplete=()=>y(q.result);t.onerror=t.onabort=()=>n(t.error)})}finally{d.close()}
 };
 const file=(c,...a)=>new Promise(y=>c.toBlob(y,...a));
