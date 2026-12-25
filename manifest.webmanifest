@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Wallflowers",
-  "short_name": "Wallflowers",
+  "name": "Sneakers",
+  "short_name": "Sneakers",
   "description": "A pass-the-device hide-and-seek game for 2 to 6 players.",
   "lang": "en",
   "start_url": "./",

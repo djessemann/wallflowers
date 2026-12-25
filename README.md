@@ -1,8 +1,8 @@
-# Wallflowers
+# Sneakers
 
 A pass-the-device hide-and-seek game for 2 to 6 players.
 
-Play: https://djessemann.github.io/wallflowers/
+Play: https://djessemann.github.io/sneakers/
 
 1. **Hide.** Place your body in the room and paint it to match.
 2. **Seek.** Tap the others.

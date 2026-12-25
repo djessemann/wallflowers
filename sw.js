@@ -1,7 +1,7 @@
 // Saves the whole game on the phone so it runs offline.
 // index.html refreshes itself whenever the phone is online.
 // If you change any other file in FILES, bump the number in CACHE.
-const CACHE = 'wallflowers-v4';
+const CACHE = 'sneakers-v5';
 const FILES = [
   './',
   'manifest.webmanifest',
@@ -24,8 +24,9 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   // Other apps can share this domain, so only remove our own old caches.
+  // The game used to be called Wallflowers.
   e.waitUntil(caches.keys()
-    .then(ks => Promise.all(ks.filter(k => k.startsWith('wallflowers-') && k !== CACHE).map(k => caches.delete(k))))
+    .then(ks => Promise.all(ks.filter(k => /^(sneakers|wallflowers)-/.test(k) && k !== CACHE).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 

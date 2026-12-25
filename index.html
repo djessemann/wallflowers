@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Wallflowers</title>
+<title>Sneakers</title>
 <meta name="description" content="A pass-the-device hide-and-seek game for 2 to 6 players.">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)">
 <meta name="theme-color" content="#131313" media="(prefers-color-scheme:dark)">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Wallflowers">
+<meta name="apple-mobile-web-app-title" content="Sneakers">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -70,7 +70,7 @@ h1{font-family:var(--big);font-size:min(15.6vw,88px);line-height:1;margin:0 0 20
 <section class="scr on" id="home">
   <div class="pic"><canvas id="hc"></canvas></div>
   <div class="in">
-    <h1>wallflowers</h1>
+    <h1>sneakers</h1>
     <button class="big" id="resume" hidden>keep playing</button>
     <div class="two"><button class="big" id="play">play</button><button class="alt" id="howb">how to</button></div>
   </div>
@@ -336,6 +336,7 @@ function free(b,others){ // move to the nearest spot that isn't taken
 }
 
 /* ---------- saved choices ---------- */
+// saved under the game's first name, wallflower. keep it, or people lose their names and unfinished games
 let store={};try{store=JSON.parse(localStorage.getItem('wallflower')||'{}')}catch{}
 let level=[0,1,2].includes(store.level)?store.level:1,isPhoto=false;
 
